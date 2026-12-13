@@ -37,7 +37,9 @@ Reusable logic lives in [src/next_basket](src/next_basket/). Review [customer be
 
 ## Verify the service safely
 
-The [manual workflow](.github/workflows/checks.yml) exercises FastAPI and Streamlit in Docker using fictional purchases. The three notebooks and aggregate results can be reviewed without private files. See [verification scope](docs/readiness.md) and the [workflow instructions](docs/operations.md).
+[GitHub Actions run 49126618168](https://github.com/Hussain-memon06/next-basket-recommender-ml/actions/runs/49126618168) passed. The [manual workflow](.github/workflows/checks.yml) verified that Streamlit could call FastAPI in Docker Compose using synthetic orders. The native Windows replay matched all 3,775 saved historical rankings. Historical Docker verification remains deferred. See [verification scope](docs/readiness.md) and [workflow instructions](docs/operations.md).
+
+The three notebooks and aggregate results can be reviewed without private files.
 
 This review copy excludes real purchase histories, customer examples and fitted models. The historical service requires a separately controlled original release. The image below shows aggregate results from that service.
 

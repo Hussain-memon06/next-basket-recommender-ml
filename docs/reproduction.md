@@ -48,7 +48,7 @@ Select the runtime kernel from the repository root. The three numbered review no
 
 The runner refuses to repeat offline stages over an existing final evaluation. It allows the first verification report if an earlier run stopped after evaluation. Work in a separate clean checkout to reproduce the research. Never change a checksum to make a fresh model look like the original.
 
-The full service trusts a specific private release pinned by [replay.json](../configs/replay.json). Read the [operations guide](operations.md) before verifying the service. The aggregate distribution has its own test pin and cannot activate historical serving. A fresh checkout can exercise the same paths with disposable synthetic orders. In the environment configured above, use this PowerShell command.
+The full service trusts a specific private release pinned by [replay.json](../configs/replay.json). Read the [operations guide](operations.md) before verifying the service. The aggregate distribution has its own test pin and cannot activate historical serving. A fresh checkout can exercise the service with disposable synthetic orders. The following PowerShell command runs the synthetic check locally without Docker.
 
 ```powershell
 uv run --locked python tests/check_stack.py
@@ -64,6 +64,12 @@ psql -U postgres -d retail_intelligence -f sql/customer_eligibility.sql
 
 The psql client runs the original SQL. The uppercase U flag selects the user, lowercase d selects the database, and f supplies a relative SQL file. Substitute your own authorized role. Do not store credentials in this repository. This historical invoice check returned 3,311 customers on the original import. To compare all event keys, replace only the file path with `sql/postgres_audit.sql` and compare its final hexadecimal digest with the event key digest in verification.json. Both queries are read-only.
 
+## Hosted synthetic Docker check
+
+[GitHub Actions run 49126618168](https://github.com/Hussain-memon06/next-basket-recommender-ml/actions/runs/49126618168) passed at commit `284e43b`. The manual [workflow](../.github/workflows/checks.yml) checked repository contents, locked dependencies, formatting, lint and tests. Its final step ran the synthetic check in Docker Compose on Ubuntu and verified that Streamlit could call FastAPI.
+
+The separate `compose-release` check requires the original private release. Historical Docker verification remains deferred. The [readiness report](readiness.md) records the 3,775 historical rankings verified on Windows.
+
 ## Checks before sharing
 
-The manual-only [workflow](../.github/workflows/checks.yml) checks repository contents, locked dependencies, formatting, lint and tests. Its final step builds two local containers and checks the dashboard against the API using synthetic data only. It has read-only repository permissions and no publishing step. See the [readiness report](readiness.md) for the distinction between local results and pending hosted execution. Review staged names, diffs, Git identity and notebook outputs before sharing.
+The workflow has read-only repository permissions and no publishing step. Review staged names, diffs, Git identity and notebook outputs before sharing.

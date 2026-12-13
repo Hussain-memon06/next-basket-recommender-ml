@@ -17,6 +17,12 @@ Thirteen of the fourteen reference files are byte-identical to the original. In 
 
 These checks detect accidental changes against trusted files. They do not establish who produced an untrusted copy. Keep original files and pins together in trusted storage.
 
-## Pending verification
+## Hosted synthetic Docker verification passed
 
-A passing hosted run requires the actual Ubuntu workflow to build and exercise both containers. Historical Docker parity is a separate check on a trusted host with the original private release. Neither result is claimed here. No live recommendation service has been deployed. See [operating boundaries](operations.md).
+[GitHub Actions run 49126618168](https://github.com/Hussain-memon06/next-basket-recommender-ml/actions/runs/49126618168) passed on 13 December 2026 at commit `284e43b`. The Ubuntu 24.04 runner used Docker Engine 28.0.4 and Compose 2.38.2. The test suite reported 35 passes and one expected skip for the private historical replay.
+
+Both containers became healthy. Streamlit's test harness ran inside the dashboard container and reached FastAPI over the Compose network. The service returned the expected synthetic ranking, and the job removed the containers and network.
+
+## Historical Docker verification deferred
+
+The hosted run used two fictional customers and a small logistic regression model. Reproducing all 3,775 ordered rankings with the frozen gradient booster inside Docker remains deferred. The full historical replay passed on Windows. No live service was deployed. See [operating boundaries](operations.md).
