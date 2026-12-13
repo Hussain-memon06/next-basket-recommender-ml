@@ -1,0 +1,22 @@
+{
+  "event_keys_sha256": "97277c7c6a87f7fe7750bb0e55445564af88927605310fa5cf0175fced53ee58",
+  "sql_eligible": 3775,
+  "sql_targets": 1705,
+  "nonreturners": 2070,
+  "sql_target_products": 45111,
+  "none_retrieved": 94,
+  "learned_precision_interval": [
+    0.27483870967741936,
+    0.3009970674486804
+  ],
+  "paired_wins": 448,
+  "paired_losses": 233,
+  "paired_ties": 1024,
+  "matches": {
+    "popular": 670,
+    "last_basket": 1959,
+    "frequency": 2177,
+    "decay": 2152,
+    "boost_small": 2456
+  }
+}

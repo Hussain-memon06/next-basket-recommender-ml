@@ -1,0 +1,69 @@
+# Reproduce the analysis
+
+## Clean run
+
+Use Python 3.13 and uv. The reference run used Python 3.13.5, uv 0.11.7 and the versions in [uv.lock](../uv.lock). Begin in a clean checkout. Put the [UCI workbook](https://doi.org/10.24432/C5CG6D) at `data/online_retail_II.xlsx`. The Excel file must contain both original worksheets. No database service, credentials, GPU or web account are needed.
+
+From the repository root in PowerShell, point uv to its own environment to preserve any existing notebook environment.
+
+```powershell
+$env:UV_PROJECT_ENVIRONMENT = "artifacts/runtime"
+uv sync --locked
+uv run --locked python run.py test
+uv run --locked python run.py all
+```
+
+- The dollar sign accesses a PowerShell variable. The env prefix and colon address this shell's environment. The equals sign assigns a quoted relative directory to uv. The slash separates folders.
+- uv sync installs dependencies, including development tools. The double-dash locked flag refuses to change the lock file.
+- uv run starts a program in that environment. The locked flag again protects the dependency record. Python interprets run.py. Its final argument selects either synthetic tests or every offline stage.
+- Use the same environment setting in each new terminal. Never point uv at a personal environment containing packages you need to preserve.
+
+The package uses one CPU thread per training process for predictable resource use. Allow several GB of spare disk for the workbook, SQL database, dependencies, snapshots and fitted trees. The reference run is CPU-only. Forest training dominates runtime. Validation records include per-configuration seconds for context, including predictions and diagnostics. No performance guarantee applies to another machine.
+
+## Stage order
+
+| Argument to run.py | Work and persistent output |
+|---|---|
+| data | Validate Excel, derive SQLite tables and record checks in audit.json |
+| explore | Summarize the first training era and plot its distributions |
+| selection | Build nine cached development windows, score all models on four folds, freeze selection.json, then refit 12 ablations |
+| retrieval | Audit the nine shortlists and compare equal-budget alternatives |
+| holdout | Verify selection, estimate validation importance, refit and persist predictions, then score October–November once |
+| report | Read back predictions, independently reconstruct first events with SQL, compare metrics and generate figures |
+| test | Run tests, including synthetic service requests, without the workbook |
+| verify | Check the original private release against its retained run and predictions |
+| release | Verify, start both services, exercise the historical API and dashboard, and stop |
+| serve | Start both native services and supervise their health |
+| compose-release | Check a temporary container stack against the historical bundle and shut it down |
+| compose | Run the interactive Compose stack on a supported local Docker host |
+| smoke | Check an already running local API using a securely supplied session key |
+
+The pipeline writes local evidence in `reports/experiment_results/`. The aggregate review copy is in `reports/verified/`. To reproduce from scratch use a new checkout without cached data, experiment outputs or models. The code preserves an existing final report and rejects changed selection inputs. Resume a partially completed analysis with its matching caches. If the selection file exists and validation models are missing, reproduce in a fresh checkout. An interrupted pre-selection fit restarts validation. Keep experimental forks in separate directories and treat the October test as already seen.
+
+Compare the selection, every fold, candidate counts, ablation results and held-out metrics with the reference copy. Floating-point reductions, serialized model bytes and timings can differ across platforms. The file hashes protect a local run against inconsistency. They do not authenticate a model from an external source.
+
+Select the runtime kernel from the repository root. The three numbered review notebooks use only the checked aggregate evidence, even after a local rerun. Their outputs are deliberately cleared.
+
+## Separate reproduction from the reviewed application
+
+The runner refuses to repeat offline stages over an existing final evaluation. It allows the first verification report if an earlier run stopped after evaluation. Work in a separate clean checkout to reproduce the research. Never change a checksum to make a fresh model look like the original.
+
+The full service trusts a specific private release pinned by [replay.json](../configs/replay.json). Read the [operations guide](operations.md) before verifying the service. The aggregate distribution has its own test pin and cannot activate historical serving. A fresh checkout can exercise the same paths with disposable synthetic orders. In the environment configured above, use this PowerShell command.
+
+```powershell
+uv run --locked python tests/check_stack.py
+```
+
+Here uv runs the Python interpreter under the locked dependency set. The slash locates the check script inside the tests directory. The script creates temporary example orders and a tiny logistic model, checks actual loopback requests and dashboard behavior, then closes the test workers. It does not read the historical bundles.
+
+## Optional check against the existing PostgreSQL database
+
+```powershell
+psql -U postgres -d retail_intelligence -f sql/customer_eligibility.sql
+```
+
+The psql client runs the original SQL. The uppercase U flag selects the user, lowercase d selects the database, and f supplies a relative SQL file. Substitute your own authorized role. Do not store credentials in this repository. This historical invoice check returned 3,311 customers on the original import. To compare all event keys, replace only the file path with `sql/postgres_audit.sql` and compare its final hexadecimal digest with the event key digest in verification.json. Both queries are read-only.
+
+## Checks before sharing
+
+The manual-only [workflow](../.github/workflows/checks.yml) checks repository contents, locked dependencies, formatting, lint and tests. Its final step builds two local containers and checks the dashboard against the API using synthetic data only. It has read-only repository permissions and no publishing step. See the [readiness report](readiness.md) for the distinction between local results and pending hosted execution. Review staged names, diffs, Git identity and notebook outputs before sharing.

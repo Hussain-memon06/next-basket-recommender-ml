@@ -1,0 +1,55 @@
+{
+  "seed": 42,
+  "first": "2010-04-01",
+  "validation": [
+    "2011-02-01",
+    "2011-04-01",
+    "2011-06-01",
+    "2011-08-01"
+  ],
+  "test": "2011-10-01",
+  "horizon_months": 2,
+  "min_events": 2,
+  "k": 5,
+  "candidate_limit": 100,
+  "personal_slots": 50,
+  "related_slots": 15,
+  "half_life_days": 60,
+  "bootstrap_samples": 2000,
+  "models": {
+    "logit_regularized": {
+      "kind": "logit",
+      "C": 0.05
+    },
+    "logit": {
+      "kind": "logit",
+      "C": 1
+    },
+    "forest_shallow": {
+      "kind": "forest",
+      "n_estimators": 48,
+      "max_depth": 9,
+      "min_samples_leaf": 40
+    },
+    "forest_deep": {
+      "kind": "forest",
+      "n_estimators": 48,
+      "max_depth": 15,
+      "min_samples_leaf": 15
+    },
+    "boost_small": {
+      "kind": "boost",
+      "max_iter": 80,
+      "max_leaf_nodes": 15,
+      "learning_rate": 0.09,
+      "l2_regularization": 5
+    },
+    "boost_large": {
+      "kind": "boost",
+      "max_iter": 120,
+      "max_leaf_nodes": 31,
+      "learning_rate": 0.07,
+      "l2_regularization": 2
+    }
+  }
+}

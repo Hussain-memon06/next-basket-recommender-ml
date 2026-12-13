@@ -1,0 +1,66 @@
+name: basket-lab
+x-runtime: &runtime
+  build: .
+  read_only: true
+  init: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs:
+    - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+  pids_limit: 128
+  logging:
+    driver: json-file
+    options:
+      max-size: "5m"
+      max-file: "2"
+
+services:
+  api:
+    <<: *runtime
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      BASKET_TOKEN_FILE: /run/secrets/api_key
+    secrets:
+      - api_key
+    volumes:
+      - type: bind
+        source: ./artifacts/predictor.joblib
+        target: /project/artifacts/predictor.joblib
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./artifacts/outcomes.joblib
+        target: /project/artifacts/outcomes.joblib
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./reports/verified
+        target: /project/reports/verified
+        read_only: true
+        bind: {create_host_path: false}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8765/health',timeout=10)"]
+      interval: 10s
+      timeout: 12s
+      retries: 4
+      start_period: 45s
+  dashboard:
+    <<: *runtime
+    command: ["streamlit","run","app/streamlit_app.py","--server.address=0.0.0.0","--server.port=8501","--server.fileWatcherType=none"]
+    environment:
+      BASKET_API: http://api:8765
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8501:8501"
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://127.0.0.1:8501/_stcore/health',timeout=5)"]
+      interval: 10s
+      timeout: 8s
+      retries: 4
+      start_period: 30s
+secrets:
+  api_key:
+    environment: BASKET_TOKEN

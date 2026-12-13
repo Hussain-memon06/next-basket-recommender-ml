@@ -1,0 +1,56 @@
+{
+  "source_lines": 1067371,
+  "consolidated": 1044848,
+  "missing_customer": 235287,
+  "base": 791115,
+  "base_invoices": 36975,
+  "year1_lines": 407695,
+  "year1_invoices": 19215,
+  "eligible_sql": 3311,
+  "merchandise": 788267,
+  "paid_lines": 788206,
+  "invoice_items": 766098,
+  "paid_invoices": 36594,
+  "events": 36415,
+  "event_items": 765997,
+  "customers": 5852,
+  "products": 4621,
+  "eligible_events": 3285,
+  "overlap": 22523,
+  "excluded_codes": {
+    "ADJUST": 32,
+    "ADJUST2": 3,
+    "BANK CHARGES": 31,
+    "C2": 248,
+    "D": 5,
+    "DOT": 16,
+    "M": 698,
+    "POST": 1803,
+    "TEST001": 11,
+    "TEST002": 1
+  },
+  "raw_by_sheet": [
+    [
+      0,
+      525461,
+      107927,
+      "2009-12-01 07:45:00",
+      "2010-12-09 20:01:00"
+    ],
+    [
+      1,
+      541910,
+      135080,
+      "2010-12-01 08:26:00",
+      "2011-12-09 12:50:00"
+    ]
+  ],
+  "zero_price": 61,
+  "timestamp_spans": {
+    "0.0": 36911,
+    "1.0": 63,
+    "2.0": 1
+  },
+  "time_ties": 357,
+  "workbook_sha256": "bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980"
+}

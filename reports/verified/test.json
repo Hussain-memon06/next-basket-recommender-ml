@@ -1,0 +1,360 @@
+{
+  "selection_sha256": "c8b01765c2ec9cba41b1b612989c4a10e17491d91f951d9d79a93f07edb34a22",
+  "outcomes_sha256": "59daca7cc2411446a4de185349491084f7ef01b8217f5069c01a9263e737cddd",
+  "test_start": "2011-10-01",
+  "end_exclusive": "2011-12-01",
+  "chosen": "boost_small",
+  "learned": "boost_small",
+  "baseline": "frequency",
+  "ranking": {
+    "popular": {
+      "precision": 0.07859237536656892,
+      "recall": 0.018738889544667844,
+      "hit_rate": 0.3114369501466276,
+      "ndcg": 0.08331301014453553,
+      "catalogue_coverage": 0.0011113580795732384,
+      "served": 1.0,
+      "five_served": 1.0,
+      "realized_hit_rate": 0.14066225165562915,
+      "evaluated": 1705,
+      "eligible": 3775,
+      "return_rate": 0.45165562913907287
+    },
+    "last_basket": {
+      "precision": 0.22979472140762464,
+      "recall": 0.08682321711455948,
+      "hit_rate": 0.5812316715542521,
+      "ndcg": 0.2593853694007142,
+      "catalogue_coverage": 0.5194487663925317,
+      "served": 1.0,
+      "five_served": 1.0,
+      "realized_hit_rate": 0.2625165562913907,
+      "evaluated": 1705,
+      "eligible": 3775,
+      "return_rate": 0.45165562913907287
+    },
+    "frequency": {
+      "precision": 0.255366568914956,
+      "recall": 0.09637957020671414,
+      "hit_rate": 0.6340175953079179,
+      "ndcg": 0.28299283030143,
+      "catalogue_coverage": 0.5034452100466771,
+      "served": 1.0,
+      "five_served": 1.0,
+      "realized_hit_rate": 0.28635761589403974,
+      "evaluated": 1705,
+      "eligible": 3775,
+      "return_rate": 0.45165562913907287
+    },
+    "decay": {
+      "precision": 0.2524340175953079,
+      "recall": 0.0964146238343199,
+      "hit_rate": 0.6158357771260997,
+      "ndcg": 0.279757678243164,
+      "catalogue_coverage": 0.5398977550566793,
+      "served": 1.0,
+      "five_served": 1.0,
+      "realized_hit_rate": 0.2781456953642384,
+      "evaluated": 1705,
+      "eligible": 3775,
+      "return_rate": 0.45165562913907287
+    },
+    "boost_small": {
+      "precision": 0.28809384164222873,
+      "recall": 0.10755368783075547,
+      "hit_rate": 0.6873900293255132,
+      "ndcg": 0.31806683196827107,
+      "catalogue_coverage": 0.2942876194709936,
+      "served": 1.0,
+      "five_served": 1.0,
+      "realized_hit_rate": 0.3104635761589404,
+      "evaluated": 1705,
+      "eligible": 3775,
+      "return_rate": 0.45165562913907287
+    }
+  },
+  "classification": {
+    "threshold": 0.17747321038873046,
+    "class_precision": 0.27161601914775396,
+    "class_recall": 0.5013806706114399,
+    "f1": 0.35235085384785986,
+    "average_precision": 0.29377857723645123,
+    "pr_auc": 0.2937226259483843,
+    "roc_auc": 0.8227961462071784
+  },
+  "coverage": {
+    "eligible": 3775,
+    "returners": 1705,
+    "return_rate": 0.45165562913907287,
+    "target_items": 45111,
+    "missed_items": 32436,
+    "unseen_in_store": 2125,
+    "candidate_recall": 0.3723685250803393,
+    "micro_recall": 0.2809735984571391,
+    "personal_recall_ceiling": 0.4250772325055071,
+    "precision_ceiling": 0.770909090909091,
+    "unrestricted_ceiling": 0.9555425219941348,
+    "candidate_rows": 170500,
+    "positive_rows": 12675,
+    "prevalence": 0.07434017595307918
+  },
+  "difference": {
+    "customers": 1705,
+    "difference": 0.03272727272727272,
+    "lower": 0.025219941348973606,
+    "upper": 0.04023460410557184,
+    "resamples": 2000
+  },
+  "groups": {
+    "popular": {
+      "history": {
+        "10+": {
+          "eligible": 809,
+          "returners": 621,
+          "return_rate": 0.7676143386897404,
+          "precision": 0.09114331723027376,
+          "recall": 0.021970278179972238,
+          "hit_rate": 0.35426731078904994
+        },
+        "2-4": {
+          "eligible": 1929,
+          "returners": 573,
+          "return_rate": 0.29704510108864696,
+          "precision": 0.06492146596858639,
+          "recall": 0.014244645193652596,
+          "hit_rate": 0.2670157068062827
+        },
+        "5-9": {
+          "eligible": 1037,
+          "returners": 511,
+          "return_rate": 0.4927675988428158,
+          "precision": 0.0786692759295499,
+          "recall": 0.019851432931375687,
+          "hit_rate": 0.30919765166340507
+        }
+      },
+      "items": {
+        "repeat": {
+          "matches": 554,
+          "items": 17271,
+          "micro_recall": 0.03207689189971629
+        },
+        "new": {
+          "matches": 116,
+          "items": 27840,
+          "micro_recall": 0.004166666666666667
+        },
+        "head": {
+          "matches": 670,
+          "items": 6722,
+          "micro_recall": 0.09967271645343648
+        },
+        "tail": {
+          "matches": 0,
+          "items": 38389,
+          "micro_recall": 0.0
+        }
+      }
+    },
+    "last_basket": {
+      "history": {
+        "10+": {
+          "eligible": 809,
+          "returners": 621,
+          "return_rate": 0.7676143386897404,
+          "precision": 0.26570048309178745,
+          "recall": 0.09670370900428304,
+          "hit_rate": 0.6328502415458938
+        },
+        "2-4": {
+          "eligible": 1929,
+          "returners": 573,
+          "return_rate": 0.29704510108864696,
+          "precision": 0.1731239092495637,
+          "recall": 0.06629389973361961,
+          "hit_rate": 0.4869109947643979
+        },
+        "5-9": {
+          "eligible": 1037,
+          "returners": 511,
+          "return_rate": 0.4927675988428158,
+          "precision": 0.24970645792563603,
+          "recall": 0.09783596348591019,
+          "hit_rate": 0.62426614481409
+        }
+      },
+      "items": {
+        "repeat": {
+          "matches": 1951,
+          "items": 17271,
+          "micro_recall": 0.11296392797174454
+        },
+        "new": {
+          "matches": 8,
+          "items": 27840,
+          "micro_recall": 0.00028735632183908046
+        },
+        "head": {
+          "matches": 986,
+          "items": 6722,
+          "micro_recall": 0.14668253495983338
+        },
+        "tail": {
+          "matches": 973,
+          "items": 38389,
+          "micro_recall": 0.02534580218291698
+        }
+      }
+    },
+    "frequency": {
+      "history": {
+        "10+": {
+          "eligible": 809,
+          "returners": 621,
+          "return_rate": 0.7676143386897404,
+          "precision": 0.30563607085346217,
+          "recall": 0.10850918388554356,
+          "hit_rate": 0.7085346215780999
+        },
+        "2-4": {
+          "eligible": 1929,
+          "returners": 573,
+          "return_rate": 0.29704510108864696,
+          "precision": 0.18219895287958116,
+          "recall": 0.06912585009331437,
+          "hit_rate": 0.5113438045375218
+        },
+        "5-9": {
+          "eligible": 1037,
+          "returners": 511,
+          "return_rate": 0.4927675988428158,
+          "precision": 0.27632093933463797,
+          "recall": 0.11219931879854385,
+          "hit_rate": 0.6810176125244618
+        }
+      },
+      "items": {
+        "repeat": {
+          "matches": 2177,
+          "items": 17271,
+          "micro_recall": 0.12604944704996815
+        },
+        "new": {
+          "matches": 0,
+          "items": 27840,
+          "micro_recall": 0.0
+        },
+        "head": {
+          "matches": 1197,
+          "items": 6722,
+          "micro_recall": 0.17807200238024398
+        },
+        "tail": {
+          "matches": 980,
+          "items": 38389,
+          "micro_recall": 0.025528146083513507
+        }
+      }
+    },
+    "decay": {
+      "history": {
+        "10+": {
+          "eligible": 809,
+          "returners": 621,
+          "return_rate": 0.7676143386897404,
+          "precision": 0.3004830917874396,
+          "recall": 0.11084934238819695,
+          "hit_rate": 0.6763285024154589
+        },
+        "2-4": {
+          "eligible": 1929,
+          "returners": 573,
+          "return_rate": 0.29704510108864696,
+          "precision": 0.1842931937172775,
+          "recall": 0.0701574839117113,
+          "hit_rate": 0.5148342059336823
+        },
+        "5-9": {
+          "eligible": 1037,
+          "returners": 511,
+          "return_rate": 0.4927675988428158,
+          "precision": 0.27045009784735813,
+          "recall": 0.10831556503529267,
+          "hit_rate": 0.6555772994129159
+        }
+      },
+      "items": {
+        "repeat": {
+          "matches": 2152,
+          "items": 17271,
+          "micro_recall": 0.12460193387759828
+        },
+        "new": {
+          "matches": 0,
+          "items": 27840,
+          "micro_recall": 0.0
+        },
+        "head": {
+          "matches": 964,
+          "items": 6722,
+          "micro_recall": 0.14340969949419816
+        },
+        "tail": {
+          "matches": 1188,
+          "items": 38389,
+          "micro_recall": 0.030946364844095964
+        }
+      }
+    },
+    "boost_small": {
+      "history": {
+        "10+": {
+          "eligible": 809,
+          "returners": 621,
+          "return_rate": 0.7676143386897404,
+          "precision": 0.32560386473429953,
+          "recall": 0.11447750459919796,
+          "hit_rate": 0.7246376811594203
+        },
+        "2-4": {
+          "eligible": 1929,
+          "returners": 573,
+          "return_rate": 0.29704510108864696,
+          "precision": 0.22373472949389184,
+          "recall": 0.08298349096123482,
+          "hit_rate": 0.5968586387434555
+        },
+        "5-9": {
+          "eligible": 1037,
+          "returners": 511,
+          "return_rate": 0.4927675988428158,
+          "precision": 0.3146771037181996,
+          "recall": 0.1266907379149679,
+          "hit_rate": 0.7436399217221135
+        }
+      },
+      "items": {
+        "repeat": {
+          "matches": 2453,
+          "items": 17271,
+          "micro_recall": 0.1420299924729315
+        },
+        "new": {
+          "matches": 3,
+          "items": 27840,
+          "micro_recall": 0.00010775862068965517
+        },
+        "head": {
+          "matches": 1462,
+          "items": 6722,
+          "micro_recall": 0.21749479321630466
+        },
+        "tail": {
+          "matches": 994,
+          "items": 38389,
+          "micro_recall": 0.025892833884706555
+        }
+      }
+    }
+  }
+}

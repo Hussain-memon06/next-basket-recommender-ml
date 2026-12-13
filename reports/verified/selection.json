@@ -1,0 +1,135 @@
+{
+  "primary": "precision@5",
+  "best_model": "boost_small",
+  "best_rule": "frequency",
+  "selected": "boost_small",
+  "means": {
+    "popular": 0.10724358632062003,
+    "last_basket": 0.2508318041048164,
+    "frequency": 0.2907520611783865,
+    "decay": 0.28159333188377567,
+    "logit_regularized": 0.3105464210040619,
+    "logit": 0.3106315825393023,
+    "forest_shallow": 0.32315613689999856,
+    "forest_deep": 0.321100115090666,
+    "boost_small": 0.3259135082257077,
+    "boost_large": 0.3230940684685675
+  },
+  "thresholds": {
+    "logit_regularized": 0.17513059079647064,
+    "logit": 0.17492163181304932,
+    "forest_shallow": 0.18683534067414734,
+    "forest_deep": 0.1895308081613314,
+    "boost_small": 0.17747321038873046,
+    "boost_large": 0.17752137999884768
+  },
+  "validation_difference": {
+    "customers": 2202,
+    "difference": 0.03516144704732116,
+    "lower": 0.03026028599163976,
+    "upper": 0.04012033976279271,
+    "resamples": 2000
+  },
+  "features": [
+    "visits",
+    "days_idle",
+    "tenure",
+    "mean_size",
+    "size_sd",
+    "visit_interval",
+    "times_bought",
+    "purchase_share",
+    "in_last",
+    "days_since_item",
+    "mean_item_gap",
+    "decayed_count",
+    "overdue_ratio",
+    "times_sold",
+    "store_share",
+    "days_since_sale",
+    "item_age",
+    "recent_share",
+    "momentum",
+    "affinity",
+    "month_sin",
+    "month_cos",
+    "prior_season_share"
+  ],
+  "config": {
+    "seed": 42,
+    "first": "2010-04-01",
+    "validation": [
+      "2011-02-01",
+      "2011-04-01",
+      "2011-06-01",
+      "2011-08-01"
+    ],
+    "test": "2011-10-01",
+    "horizon_months": 2,
+    "min_events": 2,
+    "k": 5,
+    "candidate_limit": 100,
+    "personal_slots": 50,
+    "related_slots": 15,
+    "half_life_days": 60,
+    "bootstrap_samples": 2000,
+    "models": {
+      "logit_regularized": {
+        "kind": "logit",
+        "C": 0.05
+      },
+      "logit": {
+        "kind": "logit",
+        "C": 1
+      },
+      "forest_shallow": {
+        "kind": "forest",
+        "n_estimators": 48,
+        "max_depth": 9,
+        "min_samples_leaf": 40
+      },
+      "forest_deep": {
+        "kind": "forest",
+        "n_estimators": 48,
+        "max_depth": 15,
+        "min_samples_leaf": 15
+      },
+      "boost_small": {
+        "kind": "boost",
+        "max_iter": 80,
+        "max_leaf_nodes": 15,
+        "learning_rate": 0.09,
+        "l2_regularization": 5
+      },
+      "boost_large": {
+        "kind": "boost",
+        "max_iter": 120,
+        "max_leaf_nodes": 31,
+        "learning_rate": 0.07,
+        "l2_regularization": 2
+      }
+    }
+  },
+  "files": {
+    "experiment.json": "0b0d6d49bfe2aeb9d18b984f8d83ccee5d9619b6baaf83794c9c6bf50d77be93",
+    "uv.lock": "8a47709672bcbd0b6aef54f3498b0c9805610e25771e3bae72965c9039307f87",
+    "audit.json": "8e3395cc1656bf94d38267b43bd9d34bbbd9eb523bafa95f106cdc5762473f4e",
+    "methodology.md": "60d3f2b533056d02825647522cda6596f06cd0fff2ec5524dd2bd9840cdb546f",
+    "data.py": "009c38e5fc0d6d3b8ba9b48cc7d9d87700f0927efb966839f9e150fc4dcaf502",
+    "features.py": "7cfcef79c4f4313b5611dfdd73a351c7eba2da3231794a6e9c15d92bffad677d",
+    "windows.py": "353a0855917e764aa6bc43e297812b43cf15c04a91becbaf881f5e80e9b810fa",
+    "evaluation.py": "90fa249598a245fe49afee26739f0678d4fdbc7d215b7407a399fc2f533832cd",
+    "models.py": "f3fd2991d7db9fb3d297da947d8f719231ef51c3c5195a4de2a598bb117c12ba",
+    "selection.py": "1e88785265d3141a6584b41073293553afe12ad2fea352dc5c32f4777a88db54",
+    "paths.py": "3f5b6e9ac047431f731392046c6c06197191e77634ea233341c36ec297f5c6bd",
+    "purchase_events.sql": "0ca7aa431fb9d7bec2409f55bb33236caf18a4fb93ab43cd189875846515e7ad",
+    "reconciliation.sql": "d9c95062712f76e2152bcb11c37108c0cbf067e200e2cfdc3e8cb86efda4aef7"
+  },
+  "environment": {
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1"
+  },
+  "python": "3.13.5"
+}

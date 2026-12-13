@@ -1,0 +1,10 @@
+{
+  "selection_sha256": "c8b01765c2ec9cba41b1b612989c4a10e17491d91f951d9d79a93f07edb34a22",
+  "predictions_sha256": "fc5c11548632e28e6e1a7bf2bce6fd54df9a9d47654f655278c786bd035001a9",
+  "predictor_sha256": "bb474ddd90e6c0851419c65bf34d057aa577fd9f6f6e10733ca9c3025942bb07",
+  "cutoff": "2011-10-01",
+  "eligible": 3775,
+  "catalogue": 4499,
+  "train_candidates": 948300,
+  "train_positives": 75488
+}

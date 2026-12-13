@@ -1,0 +1,9 @@
+**
+!pyproject.toml
+!uv.lock
+!configs/experiment.json
+!configs/replay.json
+!src/next_basket/*.py
+!api/*.py
+!app/streamlit_app.py
+!.streamlit/config.toml
