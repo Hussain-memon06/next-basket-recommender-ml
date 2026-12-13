@@ -2,13 +2,13 @@
 
 ## Historical evidence
 
-The original Windows replay reproduced the saved ordered recommendations for all 3,775 eligible customers. The original local suite passed 35 tests. Its historical replay test requires private model artifacts and is skipped in a clean review environment. The November 2011 observation window is closed to further model selection.
+The original Windows replay reproduced the saved ordered recommendations for all 3,775 eligible customers. The original local suite passed 35 tests. Its historical replay test requires private model artifacts and is skipped in a clean review environment. The October–November 2011 observation window is closed to further model selection.
 
 The [technical report](technical_report.md) gives the fixed aggregate results. The [methodology](methodology.md), [selection record](../reports/verified/selection.json), [forecasts summary](../reports/verified/forecast.json) and [evaluation](../reports/verified/test.json) preserve the original experiment. No model has been refit for this distribution.
 
 ## Distribution integrity
 
-The earlier invoice notebook, individual recommendation screenshot and three individual case summaries were withheld. The final evaluation notebook and related prose refer to aggregate metrics only. The three review notebooks have cleared outputs. The original service launcher and personal documents are omitted.
+The earlier invoice notebook, individual recommendation screenshot and three individual case summaries were withheld. The final evaluation notebook and related prose refer to aggregate metrics only. The three review notebooks have cleared outputs. Personal documents and machine-specific launch scripts are omitted.
 
 Thirteen of the fourteen reference files are byte-identical to the original. In [verification.json](../reports/verified/verification.json), only the individual illustrations were removed. All remaining values are unchanged. The selection digest and the digest references in the forecast and test records remain intact.
 
@@ -19,7 +19,7 @@ These checks detect accidental changes against trusted files. They do not establ
 
 ## Hosted synthetic Docker verification passed
 
-[GitHub Actions run 49126618168](https://github.com/Hussain-memon06/next-basket-recommender-ml/actions/runs/49126618168) passed on 13 December 2026 at commit `284e43b`. The Ubuntu 24.04 runner used Docker Engine 28.0.4 and Compose 2.38.2. The test suite reported 35 passes and one expected skip for the private historical replay.
+[GitHub Actions run 49126618168](https://github.com/Hussain-memon06/next-basket-recommender-ml/actions/runs/49126618168) passed on 13 December 2026 at commit `284e43b` while the repository was private. The manual workflow skips its job in public repositories. The Ubuntu 24.04 runner used Docker Engine 28.0.4 and Compose 2.38.2. The test suite reported 35 passes and one expected skip for the private historical replay.
 
 Both containers became healthy. Streamlit's test harness ran inside the dashboard container and reached FastAPI over the Compose network. The service returned the expected synthetic ranking, and the job removed the containers and network.
 

@@ -1,16 +1,52 @@
 # Next-Basket Recommender
 
-Which five products should a retailer suggest before a returning shopper's next order? This project compares four simple ranking rules with logistic regression, random forests and gradient boosting on two years of [Online Retail II](https://doi.org/10.24432/C5CG6D).
+Which five products should a retailer suggest before a customer's next order? This project uses **1.07 million transaction lines** from [Online Retail II](https://doi.org/10.24432/C5CG6D) to reconstruct 36,415 purchase events and test whether machine learning can beat a simple strategy of recommending each shopper's most frequent purchases.
 
-**Held-out Precision@5 was 28.81% for gradient boosting and 25.54% for personal frequency.** The paired gain was 3.27 percentage points (95% customer bootstrap interval 2.52 to 4.02). Of 3,775 eligible customers, 1,705 returned within the two-month window.
+**Gradient boosting achieved 28.81% Precision@5, compared with 25.54% for personal frequency.** Across the 1,705 customers who returned in October–November 2011, that meant 279 more correct product suggestions in 8,525 slots. The gain was 3.27 percentage points (paired 95% bootstrap interval of 2.52 to 4.02 points).
 
-![Validation and held-out performance](reports/figures/model_comparison.png)
+[Technical report](docs/technical_report.md) · [Notebooks](#notebooks) · [Application](#application) · [Local synthetic check](docs/reproduction.md#local-synthetic-check) · [Reproduce the analysis](docs/reproduction.md#clean-run)
 
-## What the experiment measures
+![Precision@5 across four validation periods and the October–November holdout](reports/figures/model_comparison.png)
 
-At each cutoff the customer must have at least two prior purchase events. Generate suggestions for everyone eligible. Score the **first** eligible purchase event in the next two calendar months. All products in that basket count, including those missed by retrieval. Simultaneous invoices form one event. Customers who do not return have no observed basket to score.
+## What the result means
 
-Four expanding validation periods select a configuration using equal-period mean Precision@5. The system freezes that selection, refits on all earlier fully observed labels, stores its forecasts and then opens the October–November 2011 outcomes. [Protocol](docs/methodology.md) · [Technical report](docs/technical_report.md) · [Evidence](reports/verified/)
+The model is most useful for **reorders**. At least one suggestion matched the next basket for 68.74% of returning customers. Only 3 of the 2,456 matches were products the shopper had never purchased before.
+
+The shortlist captured 37.24% of the average target basket. The model also recommended a narrower range of products than personal frequency (29.43% versus 50.34% catalogue coverage). One historical period cannot establish future performance or incremental sales. The data contains no inventory feed, recommendation exposures or randomized control group.
+
+## How the experiment works
+
+1. **Reconstruct purchases.** Reconcile overlapping worksheets, filter out charges and cancellations, and combine simultaneous invoices for each customer. Count each product once per event.
+2. **Rank candidates.** For each customer with at least two prior events, retrieve up to 100 products using only earlier purchases. Score each customer–product pair using 23 features and recommend five distinct products.
+3. **Validate over time.** Compare four ranking rules and six configurations of logistic regression, random forests and gradient boosting across four expanding validation periods. Give each period equal weight. Refit the selected model on fully observed history and save its rankings before opening the final test outcomes.
+4. **Score the next basket.** Use the first eligible purchase in the next two calendar months. Precision@5 counts correct suggestions divided by five, averaged over returning shoppers. The complete basket counts, including products missed by retrieval. All 3,775 eligible shoppers received rankings. The 2,070 who did not return had no observed basket to score.
+
+[Protocol](docs/methodology.md) · [Data checks](docs/data.md) · [Features and models](docs/features.md) · [Aggregate evidence](reports/verified/)
+
+## Application
+
+The Streamlit dashboard lets a reviewer compare the model with the frequency baseline, inspect five recommendations and reveal the next purchase separately. FastAPI scores products from the history available at the cutoff. A separate endpoint retrieves the outcome. The dashboard also shows aggregate performance, service health and request latency.
+
+![Historical dashboard comparing ranking quality for 1,705 returning customers](reports/figures/dashboard.png)
+
+This is a local historical demonstration. The repository includes the application code, aggregate results and synthetic tests. Customer histories and fitted models stay private. The [local synthetic check](docs/reproduction.md#local-synthetic-check) exercises both services with fictional shoppers and shuts them down automatically.
+
+| Verification | Result |
+|---|---|
+| Historical replay on Windows | FastAPI reproduced all 3,775 saved rankings in exact order. |
+| Synthetic Docker Compose integration | [GitHub Actions run 49126618168](https://github.com/Hussain-memon06/next-basket-recommender-ml/actions/runs/49126618168) verified Streamlit-to-FastAPI communication on Ubuntu while the repository was private. |
+| Historical replay in Docker | Deferred. The frozen model has yet to be verified inside Docker. |
+
+The [manual workflow](.github/workflows/checks.yml) runs its job only on a private repository's default branch. GitHub skips the job in a public repository. See the [verification record](docs/readiness.md), [operating guide](docs/operations.md) and [API reference](docs/api.md).
+
+## Technology stack
+
+| Area | Tools |
+|---|---|
+| Data preparation and SQL checks | Python 3.13, pandas, NumPy, SQLite, PostgreSQL |
+| Modelling and analysis | scikit-learn, SciPy, Jupyter, Matplotlib |
+| Application | FastAPI, Uvicorn, Streamlit |
+| Testing and reproducibility | pytest, Ruff, uv, Docker Compose, GitHub Actions |
 
 ## Architecture
 
@@ -33,28 +69,18 @@ flowchart LR
     K --> L
 ```
 
-Reusable logic lives in [src/next_basket](src/next_basket/). Review [customer behaviour](notebooks/02_customer_behaviour.ipynb), [selection](notebooks/03_validation.ipynb) and [held-out results](notebooks/04_held_out_results.ipynb) from the recorded aggregates. [Data decisions](docs/data.md) explain overlap, exclusions, invoice integrity and SQL parity. [Feature notes](docs/features.md) describe historical availability and ranking.
+The [Python modules](src/next_basket/) implement data preparation, model selection, evaluation and serving. The [reproduction guide](docs/reproduction.md) covers the locked environment and a fresh offline run using the UCI workbook.
 
-## Verify the service safely
+## Notebooks
 
-[GitHub Actions run 49126618168](https://github.com/Hussain-memon06/next-basket-recommender-ml/actions/runs/49126618168) passed. The [manual workflow](.github/workflows/checks.yml) verified that Streamlit could call FastAPI in Docker Compose using synthetic orders. The native Windows replay matched all 3,775 saved historical rankings. Historical Docker verification remains deferred. See [verification scope](docs/readiness.md) and [workflow instructions](docs/operations.md).
+These notebooks read the included aggregate evidence. They require no private files or model training.
 
-The three notebooks and aggregate results can be reviewed without private files.
+- [Customer behaviour](notebooks/02_customer_behaviour.ipynb) explores purchase frequency and basket sizes.
+- [Validation](notebooks/03_validation.ipynb) compares candidates, models and feature ablations.
+- [Held-out results](notebooks/04_held_out_results.ipynb) examines ranking quality and performance across shopper groups.
 
-This review copy excludes real purchase histories, customer examples and fitted models. The historical service requires a separately controlled original release. The image below shows aggregate results from that service.
+## Dataset attribution
 
-![Historical evaluation comparison](reports/figures/dashboard.png)
+Chen, D. (2012). [Online Retail II](https://doi.org/10.24432/C5CG6D) [Dataset]. UCI Machine Learning Repository. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-## Reproduce the analysis
-
-See the [reproduction guide](docs/reproduction.md) for the dependency lock, independent offline analysis and synthetic service checks. The [API reference](docs/api.md) describes how the private replay keeps historical prediction and subsequent outcomes separate.
-
-## Interpretation
-
-The model works best as a reorder aid. It matched at least one item for 68.74% of returning shoppers, yet only three correct picks were new to the customer. The shortlist captured 37.24% of the average target basket. Ranking concentrated exposure on a smaller portion of the catalogue than the frequency rule. Future work should test wider retrieval and a separately evaluated discovery objective.
-
-The source has no inventory feed, recommendation exposures or randomized control group. Evaluate incremental value with a customer-randomized experiment before claiming a commercial benefit. The service is scoped to a private, single-host historical demonstration.
-
-## Attribution
-
-Daqing Chen (2019), [Online Retail II](https://doi.org/10.24432/C5CG6D), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This project reconciles duplicate periods, filters merchandise and creates customer purchase events and aggregate analyses.
+This project combines both worksheets, removes overlapping records, filters merchandise and groups transaction lines into purchase events for aggregate analysis.

@@ -1,6 +1,6 @@
 # From workbook rows to purchase events
 
-Daqing Chen, [Online Retail II](https://doi.org/10.24432/C5CG6D), UCI Machine Learning Repository, 2019. The source is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This analysis combines sheets, removes the duplicated date range, filters transactions and groups purchases. It describes one UK retailer, including wholesale orders. The data does not identify the shopper's intent.
+Chen, D. (2012). [Online Retail II](https://doi.org/10.24432/C5CG6D) [Dataset]. UCI Machine Learning Repository. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This analysis combines sheets, removes the duplicated date range, filters transactions and groups purchases. It describes one UK retailer, including wholesale orders. The data does not identify the shopper's intent.
 
 Use the original workbook in `data/online_retail_II.xlsx`. The [audit](../reports/verified/audit.json) records its checksum. No PostgreSQL credentials are required. SQLite is the reproducible local SQL engine. Keep the workbook, transaction details, local caches and models outside version control.
 
@@ -39,7 +39,7 @@ All 36,975 qualifying invoices have one owner. In 63 cases line timestamps span 
 | Paid merchandise invoices | 2,066 | 3,289 |
 | Paid purchase times | 2,063 | 3,285 |
 
-Year one reproduces the notebook checkpoint of 407,695 purchase lines, 19,215 invoices and 18,966 retained product invoices. The original notebook keeps simultaneous invoices separate. The original [PostgreSQL query](../sql/customer_eligibility.sql) uses both years and includes administrative invoices. The workbook-based SQL count matches the earlier 3,311 result. The [read-only PostgreSQL audit](../sql/postgres_audit.sql) verified the original database. Its 1,067,371 raw rows include both copies of the overlap, yielding 805,620 qualifying lines before consolidation. The SQL aggregation makes repeated lines immaterial for this presence-based task. Independently hashing all 765,997 ordered customer, timestamp and product triples returned the same SHA-256 as SQLite. This checks event identity, not quantities or revenue.
+Year one reproduces the notebook checkpoint of 407,695 purchase lines, 19,215 invoices and 18,966 retained product invoices. The original notebook keeps simultaneous invoices separate. The original [PostgreSQL query](../sql/customer_eligibility.sql) uses both years and includes administrative invoices. The workbook-based SQL count matches the earlier 3,311 result. The [read-only PostgreSQL audit](../sql/postgres_audit.sql) verified the original database. Its 1,067,371 transaction lines include both copies of the overlap, yielding 805,620 qualifying lines before consolidation. The SQL aggregation makes repeated lines immaterial for this presence-based task. Independently hashing all 765,997 ordered customer, timestamp and product triples returned the same SHA-256 as SQLite. This checks event identity, not quantities or revenue.
 
 The table above is a retrospective check. A deployed decision cannot require a known third order. At each cutoff, use only the two or more earlier events rule and let the observation window reveal who returns.
 

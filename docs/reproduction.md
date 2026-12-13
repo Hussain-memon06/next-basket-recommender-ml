@@ -1,5 +1,17 @@
 # Reproduce the analysis
 
+## Local synthetic check
+
+To check the application in a fresh checkout, use Python 3.13 and uv from the repository root. The check needs no workbook, database, private model, Docker engine or GitHub Actions run. Leave local ports 8765 and 8501 free.
+
+```powershell
+uv run --locked python tests/check_stack.py
+```
+
+Here `uv` manages the project environment. `run` prepares that environment and starts the following program. The two hyphens introduce the `--locked` option, which requires the existing dependency lock to be current. The first run may download dependencies. `python` interprets the script at `tests/check_stack.py`. The slash separates the directory from the filename.
+
+The script creates two fictional shoppers and a small logistic regression model in a temporary directory. Expect confirmations that the API matches the synthetic ranking, the dashboard checks passed and the supervisor closed the dashboard after a simulated API failure. Both services stop automatically.
+
 ## Clean run
 
 Use Python 3.13 and uv. The reference run used Python 3.13.5, uv 0.11.7 and the versions in [uv.lock](../uv.lock). Begin in a clean checkout. Put the [UCI workbook](https://doi.org/10.24432/C5CG6D) at `data/online_retail_II.xlsx`. The Excel file must contain both original worksheets. No database service, credentials, GPU or web account are needed.
@@ -15,7 +27,7 @@ uv run --locked python run.py all
 
 - The dollar sign accesses a PowerShell variable. The env prefix and colon address this shell's environment. The equals sign assigns a quoted relative directory to uv. The slash separates folders.
 - uv sync installs dependencies, including development tools. The double-dash locked flag refuses to change the lock file.
-- uv run starts a program in that environment. The locked flag again protects the dependency record. Python interprets run.py. Its final argument selects either synthetic tests or every offline stage.
+- uv run starts a program in that environment. The locked flag again protects the dependency record. Python interprets run.py. Its final argument selects the test suite or every offline stage. The full offline run fits new models in this checkout.
 - Use the same environment setting in each new terminal. Never point uv at a personal environment containing packages you need to preserve.
 
 The package uses one CPU thread per training process for predictable resource use. Allow several GB of spare disk for the workbook, SQL database, dependencies, snapshots and fitted trees. The reference run is CPU-only. Forest training dominates runtime. Validation records include per-configuration seconds for context, including predictions and diagnostics. No performance guarantee applies to another machine.
@@ -48,13 +60,7 @@ Select the runtime kernel from the repository root. The three numbered review no
 
 The runner refuses to repeat offline stages over an existing final evaluation. It allows the first verification report if an earlier run stopped after evaluation. Work in a separate clean checkout to reproduce the research. Never change a checksum to make a fresh model look like the original.
 
-The full service trusts a specific private release pinned by [replay.json](../configs/replay.json). Read the [operations guide](operations.md) before verifying the service. The aggregate distribution has its own test pin and cannot activate historical serving. A fresh checkout can exercise the service with disposable synthetic orders. The following PowerShell command runs the synthetic check locally without Docker.
-
-```powershell
-uv run --locked python tests/check_stack.py
-```
-
-Here uv runs the Python interpreter under the locked dependency set. The slash locates the check script inside the tests directory. The script creates temporary example orders and a tiny logistic model, checks actual loopback requests and dashboard behavior, then closes the test workers. It does not read the historical bundles.
+The full service trusts a specific private release pinned by [replay.json](../configs/replay.json). Read the [operations guide](operations.md) before verifying the service. The aggregate distribution has its own test pin and cannot activate historical serving.
 
 ## Optional check against the existing PostgreSQL database
 
@@ -66,7 +72,9 @@ The psql client runs the original SQL. The uppercase U flag selects the user, lo
 
 ## Hosted synthetic Docker check
 
-[GitHub Actions run 49126618168](https://github.com/Hussain-memon06/next-basket-recommender-ml/actions/runs/49126618168) passed at commit `284e43b`. The manual [workflow](../.github/workflows/checks.yml) checked repository contents, locked dependencies, formatting, lint and tests. Its final step ran the synthetic check in Docker Compose on Ubuntu and verified that Streamlit could call FastAPI.
+[GitHub Actions run 49126618168](https://github.com/Hussain-memon06/next-basket-recommender-ml/actions/runs/49126618168) passed at commit `284e43b` while the repository was private. The manual [workflow](../.github/workflows/checks.yml) checked repository contents, locked dependencies, formatting, lint and tests. Its final step ran the synthetic check in Docker Compose on Ubuntu and verified that Streamlit could call FastAPI.
+
+The job runs only on the default branch of a private repository. In a public repository GitHub skips it. Use the [local synthetic check](#local-synthetic-check) to exercise the application without a hosted run.
 
 The separate `compose-release` check requires the original private release. Historical Docker verification remains deferred. The [readiness report](readiness.md) records the 3,775 historical rankings verified on Windows.
 

@@ -1,17 +1,18 @@
 # Operating boundaries
 
-This distribution contains the service code, aggregate research evidence and synthetic tests. It contains no credentials, real purchase data or fitted model. The reviewed snapshot lives in a separate private repository with its own history.
+This portfolio repository contains service code, aggregate research evidence and synthetic tests. The workbook, customer histories, credentials and fitted model stay outside this distribution.
 
 ## Hosted verification
 
-The [manual GitHub Actions run](https://github.com/Hussain-memon06/next-basket-recommender-ml/actions/runs/49126618168) passed at commit `284e43b` on Ubuntu 24.04. The job built and tested both containers with synthetic orders, then removed the stack. The workflow runs only on manual dispatch. A push does not trigger it.
+The [manual GitHub Actions run](https://github.com/Hussain-memon06/next-basket-recommender-ml/actions/runs/49126618168) passed at commit `284e43b` on Ubuntu 24.04 while the repository was private. The job built and tested both containers with synthetic orders, then removed the stack.
 
-## Repeating the synthetic check
+## Private-only workflow
 
-1. Review the [Private synthetic container verification workflow](../.github/workflows/checks.yml). It runs one standard Ubuntu job on the private repository's default branch. Its repository token has read-only contents permission. The workflow disables the uv action's cache and contains no artifact upload, image publish or deployment step.
-2. Before dispatch, verify the owner's remaining included usage and billing controls. Review any other workflows or integrations that could run. Confirm that the three pinned actions are permitted. Only proceed with authorization.
-3. For an approved rerun, open **Actions**, choose the workflow, select **Run workflow** and confirm the default branch. Verify that the job ran and every step passed. A skipped job is inconclusive.
-4. Record the commit, run link, Docker versions, test counts, elapsed time and final usage. Review errors before any further run. Each attempt uses compute.
+The [workflow](../.github/workflows/checks.yml) accepts manual dispatch only. Its single job requires both a private repository and the default branch. GitHub skips the job when the repository is public, even after a manual dispatch. A skipped job provides no verification. Pushes and pull requests do not trigger the workflow.
+
+The job has read-only access to repository contents. The three actions are pinned to commit hashes. The workflow disables the uv action's cache and has no artifact upload, image publishing or deployment step. Before any authorized private rerun, confirm the included allowance and billing controls. Record the commit, run link, test results and usage afterward.
+
+For a fresh check in a public checkout, follow the [local synthetic check](reproduction.md#local-synthetic-check). It exercises the service and dashboard on the local machine without a hosted runner. The linked Ubuntu run records the Docker Compose test.
 
 ## What the synthetic check proves
 
