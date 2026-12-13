@@ -8,6 +8,7 @@ import signal
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import webbrowser
@@ -182,8 +183,19 @@ def local_docker():
     docker("compose", "version")
 
 
+@contextmanager
 def compose_env(key):
-    return dict(os.environ, BASKET_TOKEN=key, COMPOSE_DISABLE_ENV_FILE="1")
+    """A read-only service needs a file secret. Never send it in the build context."""
+    with tempfile.TemporaryDirectory(prefix="basket-session-") as directory:
+        path = Path(directory) / "api_key"
+        path.write_text(key, encoding="ascii")
+        if os.name == "posix":
+            # Private directory (0700) on host. Only the mounted file is visible to UID 10001.
+            path.chmod(0o444)
+        env = dict(os.environ, BASKET_KEY_PATH=str(path), COMPOSE_DISABLE_ENV_FILE="1")
+        env.pop("BASKET_TOKEN", None)
+        env.pop("BASKET_TOKEN_FILE", None)
+        yield env
 
 
 @contextmanager
@@ -194,34 +206,36 @@ def compose_check(root, key, *, synthetic=False):
     project = "basket-check-" + secrets.token_hex(6)
     command = ["docker", "compose", "-f", "compose.yaml", "--project-name", project]
 
-    def compose(*args, **kwargs):
-        subprocess.run(
-            [*command, *args],
-            env=compose_env(key),
-            cwd=root,
-            check=True,
-            **kwargs,
-        )
+    with compose_env(key) as env:
 
-    compose("config", "--quiet")
-    try:
-        compose("up", "-d", "--build", "--wait", "--wait-timeout", "150")
-        yield
-        # Test service discovery from the actual dashboard container, not host DNS.
-        flags = ["--synthetic"] if synthetic else []
-        compose(
-            "exec",
-            "-T",
-            "dashboard",
-            "python",
-            "-m",
-            "next_basket.dashboard_check",
-            *flags,
-            input=key,
-            text=True,
-        )
-    finally:
-        compose("down", "--timeout", "10")
+        def compose(*args, **kwargs):
+            subprocess.run(
+                [*command, *args],
+                env=env,
+                cwd=root,
+                check=True,
+                **kwargs,
+            )
+
+        compose("config", "--quiet")
+        try:
+            compose("up", "-d", "--build", "--wait", "--wait-timeout", "150")
+            yield
+            # Test service discovery from the actual dashboard container, not host DNS.
+            flags = ["--synthetic"] if synthetic else []
+            compose(
+                "exec",
+                "-T",
+                "dashboard",
+                "python",
+                "-m",
+                "next_basket.dashboard_check",
+                *flags,
+                input=key,
+                text=True,
+            )
+        finally:
+            compose("down", "--timeout", "10")
 
 
 def supervise(children):
@@ -257,20 +271,21 @@ def launch(mode):
             check_ports()
             local_docker()
             key = key_for_launch()
-            subprocess.run(
-                [
-                    "docker",
-                    "compose",
-                    "-f",
-                    "compose.yaml",
-                    "up",
-                    "--build",
-                    "--abort-on-container-exit",
-                ],
-                env=compose_env(key),
-                cwd=ROOT,
-                check=True,
-            )
+            with compose_env(key) as env:
+                subprocess.run(
+                    [
+                        "docker",
+                        "compose",
+                        "-f",
+                        "compose.yaml",
+                        "up",
+                        "--build",
+                        "--abort-on-container-exit",
+                    ],
+                    env=env,
+                    cwd=ROOT,
+                    check=True,
+                )
             return
         if mode == "smoke":
             from .smoke import check

@@ -1,6 +1,8 @@
 """Privacy, release integrity and startup failure cases. No retail artifacts needed."""
 
+import os
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -167,11 +169,19 @@ def test_supervisor_resets_transient_failures_then_stops(monkeypatch):
 
 def test_compose_check_cleanup_on_failure(monkeypatch, key, tmp_path):
     calls = []
+    paths = set()
     monkeypatch.setattr(service, "local_docker", lambda: None)
     monkeypatch.setattr(service, "check_ports", lambda: None)
 
     def record(args, **kwargs):
-        assert key not in str(args) and kwargs["env"]["BASKET_TOKEN"] == key
+        env = kwargs["env"]
+        assert key not in str(args) and "BASKET_TOKEN" not in env and "BASKET_TOKEN_FILE" not in env
+        path = Path(env["BASKET_KEY_PATH"])
+        assert path.read_text() == key and not path.is_relative_to(tmp_path)
+        if os.name == "posix":
+            assert path.stat().st_mode & 0o777 == 0o444
+            assert path.parent.stat().st_mode & 0o777 == 0o700
+        paths.add(path)
         assert kwargs["cwd"] == tmp_path and kwargs["check"]
         calls.append(args)
 
@@ -179,6 +189,7 @@ def test_compose_check_cleanup_on_failure(monkeypatch, key, tmp_path):
     with pytest.raises(RuntimeError, match="smoke failed"):
         with service.compose_check(tmp_path, key):
             raise RuntimeError("smoke failed")
+    assert len(paths) == 1 and not next(iter(paths)).exists()
     assert [args[6] for args in calls] == ["config", "up", "down"]
     assert calls[0][5].startswith("basket-check-") and len({args[5] for args in calls}) == 1
 
@@ -213,3 +224,9 @@ def test_docker_context_must_be_local(monkeypatch):
     monkeypatch.setenv("DOCKER_HOST", "tcp://outside.invalid")
     with pytest.raises(RuntimeError, match="overrides"):
         service.local_docker()
+
+
+def test_compose_uses_a_file_secret_for_read_only_api():
+    compose = (service.ROOT / "compose.yaml").read_text(encoding="utf8")
+    assert "read_only: true" in compose and "BASKET_TOKEN_FILE: /run/secrets/api_key" in compose
+    assert 'file: "${BASKET_KEY_PATH:?' in compose and "environment: BASKET_TOKEN" not in compose

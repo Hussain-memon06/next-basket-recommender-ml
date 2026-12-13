@@ -63,4 +63,4 @@ services:
       start_period: 30s
 secrets:
   api_key:
-    environment: BASKET_TOKEN
+    file: "${BASKET_KEY_PATH:?Use the Basket Lab launcher}"
